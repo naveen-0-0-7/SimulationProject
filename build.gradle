@@ -1,0 +1,50 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.REST_API'
+version = '0.0.1-SNAPSHOT'
+description = 'demo3'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    /* ================= CORE SPRING ================= */
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    /* ================= SECURITY (OPTIONAL NOW, USE LATER) ================= */
+//    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    /* ================= FILE & CSV HANDLING ================= */
+    implementation 'org.apache.tika:tika-core:2.9.1'
+    implementation 'org.apache.commons:commons-csv:1.10.0'
+
+    /* ================= JSON ================= */
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    /* ================= LOGGING ================= */
+    implementation 'org.springframework.boot:spring-boot-starter-logging'
+
+    /* ================= DATABASE (ADD LATER IF NEEDED) ================= */
+    // implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // runtimeOnly 'org.postgresql:postgresql'
+
+    /* ================= DEV & TEST ================= */
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
