@@ -1,42 +1,37 @@
-import js from '@eslint/js';
-import globals from 'globals';
-import reactHooks from 'eslint-plugin-react-hooks';
-import reactRefresh from 'eslint-plugin-react-refresh';
-import prettier from 'eslint-plugin-prettier';
-import prettierConfig from 'eslint-config-prettier';
-import { defineConfig } from 'eslint/config';
+import js from '@eslint/js'
+import globals from 'globals'
+import prettier from 'eslint-config-prettier'
+import reactPlugin from 'eslint-plugin-react'
+import plugin from 'eslint-plugin-react-hooks'
 
-export default defineConfig([
+/** @type {import('eslint').Linter.Config[]} */
+export default [
+  js.configs.recommended,
   {
-    ignores: ['dist'],
-  },
-
-  // Disable ESLint formatting rules (Prettier takes over)
-  prettierConfig,
-
-  {
-    files: ['**/*.{js,jsx}'],
-    plugins: {
-      prettier,
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh,
+    ...reactPlugin.configs.flat.recommended,
+    settings: {
+      react: {
+        version: 'detect',
+      },
     },
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
+  },
+  reactPlugin.configs.flat['jsx-runtime'],
+
+  ...pluginQuery.configs['flat/recommended'],
+  {
+    files: ['**/*.js', '**/*.jsx'],
     languageOptions: {
-      ecmaVersion: 'latest',
-      globals: globals.browser,
+      globals: { ...globals.browser, ...globals.node },
       parserOptions: {
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
+        ecmaFeatures: {
+          jsx: true,
+        },
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
-      'prettier/prettier': 'error',
+      'react/no-unescaped-entities': 'off',
+      'react/prop-types': 'off',
     },
   },
-]);
+  prettier,
+]

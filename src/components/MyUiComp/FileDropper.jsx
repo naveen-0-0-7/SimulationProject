@@ -1,9 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useRef } from 'react'
+import OkCard from './okCard'
+import { useMutation } from '@tanstack/react-query'
+import postCSV from '../../API/MLModelTrain'
+import SuccessAlert from './MyAlert'
+// import { CircleX, CloudOff } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import FailAlert from './FailAlert'
+// import Model from '@/Model'
 
 export default function Drop() {
+  // for popup
+  const [confirmed, setConfirmed] = useState(false)
   const [uploadedFiles, setUploadedFiles] = useState([])
+  const [closeAlert, setCloseAlert] = useState(true)
+
   const inputRef = useRef(null)
+
+  // EVENT HANDLING:
 
   const handleWindowDrop = (e) => {
     e.preventDefault()
@@ -13,7 +27,6 @@ export default function Drop() {
     e.preventDefault()
     const files = Array.from(e.dataTransfer.files)
     setUploadedFiles(files)
-    console.log(Array.isArray(files))
   }
 
   const onDragOverHandler = (e) => {
@@ -36,30 +49,56 @@ export default function Drop() {
     }
   }
 
-  
-
-
-
   useEffect(() => {
-    return console.log(
-      'uploadedFiles:',
-      uploadedFiles,
-      Array.isArray(uploadedFiles)
-    )
+    console.log('uploadedFiles:', uploadedFiles, Array.isArray(uploadedFiles))
   }, [uploadedFiles])
 
   useEffect(() => {
     window.addEventListener('dragover', handleWindowDragOver)
     window.addEventListener('drop', handleWindowDrop)
-
     return () => {
       window.removeEventListener('drop', handleWindowDrop)
       window.removeEventListener('dragover', handleWindowDragOver)
     }
   }, [])
+  // the above is for event handling
+  const mutation = useMutation({
+    mutationFn: (file) => postCSV(file),
+    onSuccess: (data, variables, context) => {
+      console.log(JSON.stringify(data, null, 1))
+      console.log(JSON.stringify(variables, null, 1))
+      console.log(JSON.stringify(context, null, 1))
+    },
+  })
+
+  // this is for card components:
+  function handleOnClickUpload() {
+    setConfirmed(true)
+  }
+
+  const onCancle = () => {
+    console.log('ON-CANCEL has been called!!')
+    setConfirmed(false)
+  }
+  const onClickOk = () => {
+    setConfirmed(false)
+  }
+
+  function onConfirm() {
+    const file = uploadedFiles[0]
+    mutation.mutate(uploadedFiles[0])
+    setConfirmed(false)
+  }
+
+  function AlertHandeler() {
+    setCloseAlert(false)
+  }
+  // function onClickNext() {
+  //   confirmed && nagivate('/FormPage')
+  // }
 
   return (
-    <div className="bg-gray- z-20 flex w-[75%] flex-col gap-5 rounded-2xl border border-gray-700 bg-stone-50 p-10 shadow-[0_10px_30px_rgba(0,0,0,0.06)]">
+    <div className="bg-gray z-20 flex w-[75%] flex-col gap-5 border border-none bg-stone-50 p-10 shadow-[0_10px_30px_rgba(0,0,0,0.400)]">
       <label
         id="drop-zone"
         onDragOver={onDragOverHandler}
@@ -76,7 +115,6 @@ export default function Drop() {
           type="file"
           id="file-input"
           className="hidden"
-          multiple
           accept="text/csv"
           onChange={(e) => {
             setUploadedFiles(Array.from(e.target.files))
@@ -96,12 +134,33 @@ export default function Drop() {
         ))}
       </ul>
 
-      <button
-        id="clear-btn"
-        className="self-end rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-black"
-      >
-        Clear
-      </button>
+      <div className="flex justify-between gap-50">
+        {uploadedFiles.length > 0 && (
+          <button
+            id="clear-btn"
+            disabled={uploadedFiles.length === 0}
+            onClick={handleOnClickUpload}
+            className="${ uploadedFiles.length === 0 ? 'cursor-not-allowed hover:bg-amber-50' : 'bg-gray-400 hover:bg-amber-50' } self-end rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+          >
+            Upload
+          </button>
+        )}
+        {mutation.isSuccess && (
+          <Link to={'/FormPage'}>
+            <button
+              className="${ confirmed ===false ? 'cursor-not-allowed hover:bg-amber-50' : 'bg-gray-400 hover:bg-amber-50' } mr-4 self-start rounded-lg bg-gray-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+            >
+              Next
+            </button>
+          </Link>
+        )}
+      </div>
+      <OkCard confirmed={confirmed} onCancle={onCancle} onConfirm={onConfirm} />
+      {mutation.isSuccess ? (
+        <SuccessAlert AlertHandeler={AlertHandeler} />
+      ) : null}
+      {console.log(mutation.status)}
+      {mutation.isError && <FailAlert />}
     </div>
   )
 }

@@ -16,7 +16,7 @@ const mainNavItems = [
 ]
 export default function () {
   return (
-    <div className="z-50 flex h-20 flex-1 place-content-end-safe bg-white px-8 py-4">
+    <div className="z-50 flex h-20 flex-1 place-content-end-safe bg-slate-50 border border-b-gray-100  px-8 py-4">
       <div className="nav">
         {/* logo */}
         

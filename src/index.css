@@ -124,11 +124,11 @@
 
 @layer base {
   body {
-    @apply text-foreground h-auto min-h-full overflow-y-auto bg-black mask-b-to-gray-400;
+    @apply text-foreground h-auto min-h-full overflow-y-auto bg-slate-50 mask-b-to-gray-400;
   }
-   .app-bg {
+  .app-bg {
     @apply relative bg-scroll;
-  } 
+  }
 }
 @layer components {
   .nav {

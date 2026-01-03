@@ -13,6 +13,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Route as rootRouteImport } from './routes/__root'
 
 const InputPageLazyRouteImport = createFileRoute('/InputPage')()
+const FormPageLazyRouteImport = createFileRoute('/FormPage')()
 const DocsLazyRouteImport = createFileRoute('/Docs')()
 const IndexLazyRouteImport = createFileRoute('/')()
 
@@ -21,6 +22,11 @@ const InputPageLazyRoute = InputPageLazyRouteImport.update({
   path: '/InputPage',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/InputPage.lazy').then((d) => d.Route))
+const FormPageLazyRoute = FormPageLazyRouteImport.update({
+  id: '/FormPage',
+  path: '/FormPage',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/FormPage.lazy').then((d) => d.Route))
 const DocsLazyRoute = DocsLazyRouteImport.update({
   id: '/Docs',
   path: '/Docs',
@@ -35,30 +41,34 @@ const IndexLazyRoute = IndexLazyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
   '/Docs': typeof DocsLazyRoute
+  '/FormPage': typeof FormPageLazyRoute
   '/InputPage': typeof InputPageLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
   '/Docs': typeof DocsLazyRoute
+  '/FormPage': typeof FormPageLazyRoute
   '/InputPage': typeof InputPageLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexLazyRoute
   '/Docs': typeof DocsLazyRoute
+  '/FormPage': typeof FormPageLazyRoute
   '/InputPage': typeof InputPageLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/Docs' | '/InputPage'
+  fullPaths: '/' | '/Docs' | '/FormPage' | '/InputPage'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/Docs' | '/InputPage'
-  id: '__root__' | '/' | '/Docs' | '/InputPage'
+  to: '/' | '/Docs' | '/FormPage' | '/InputPage'
+  id: '__root__' | '/' | '/Docs' | '/FormPage' | '/InputPage'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute
   DocsLazyRoute: typeof DocsLazyRoute
+  FormPageLazyRoute: typeof FormPageLazyRoute
   InputPageLazyRoute: typeof InputPageLazyRoute
 }
 
@@ -69,6 +79,13 @@ declare module '@tanstack/react-router' {
       path: '/InputPage'
       fullPath: '/InputPage'
       preLoaderRoute: typeof InputPageLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/FormPage': {
+      id: '/FormPage'
+      path: '/FormPage'
+      fullPath: '/FormPage'
+      preLoaderRoute: typeof FormPageLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/Docs': {
@@ -91,6 +108,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
   DocsLazyRoute: DocsLazyRoute,
+  FormPageLazyRoute: FormPageLazyRoute,
   InputPageLazyRoute: InputPageLazyRoute,
 }
 export const routeTree = rootRouteImport
